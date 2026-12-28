@@ -1,0 +1,15 @@
+#screen{font-family:-apple-system,system-ui,sans-serif}
+#camera{width:104px!important;height:28px;margin-left:-52px!important;border-radius:20px;top:6px;display:block!important}
+#screen.busy #camera{width:170px!important;margin-left:-85px!important}
+.icon b{border-radius:15px;border:0}
+#dock,#search input,.widget,.tiles button,#control label{background:#ffffff26!important;backdrop-filter:blur(22px) saturate(1.8);border:1px solid #fff4}
+#control{background:#1a2238a6;backdrop-filter:blur(30px) saturate(1.8)}
+#control label{padding:14px;border-radius:22px}
+.app{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(30px)}
+.body button,.body label,.body input{border-radius:14px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid #8883}
+.body button,.body label{text-align:left;padding:13px 16px;display:block}
+.body h3{font-size:13px;opacity:.65;margin:10px 6px 0}
+.body>*{flex-shrink:0}
+.body>textarea{flex:1}
+.widget{grid-column:1/-1;border-radius:26px;padding:16px 20px;font-size:14px}
+.widget strong{display:block;font-size:34px;font-weight:600}
