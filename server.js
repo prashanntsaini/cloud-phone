@@ -53,6 +53,7 @@ app.get('/api/status', lock, (req, res) => res.json({
   rss: Math.round(process.memoryUsage().rss / 1048576), limit: 512, uptime: Math.round(process.uptime())
 }));
 const clearRemote = require('./remote')(app, lock, json);
+require('./igpost')(app, lock, express.json({ limit: '16kb' }));
 app.post('/api/clear-cookies', lock, async (q, r) => { jar.clear(); await clearRemote(); r.json({ ok: true }); });
 
 // Server-side cookie jar: site cookies never reach your browser. Cleared on restart.
