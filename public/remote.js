@@ -1,6 +1,6 @@
 (() => {
 const style = el('style', { textContent: `
-.remote{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;touch-action:none;cursor:pointer}
+.remote{color:#fff;flex:1;min-height:0;width:100%;object-fit:contain;background:#000;touch-action:none;cursor:pointer}
 .keys{display:flex;gap:4px;padding:6px 8px}.keys input{flex:1;min-width:0}.keys button,.nav button{padding:8px 11px;border-radius:12px;background:var(--card)}
 .nav{display:flex;gap:6px;padding:4px 8px;align-items:center}.nav small{flex:1;text-align:right;opacity:.7}
 #boot{position:absolute;inset:0;z-index:66;background:#000;display:grid;place-content:center;font-size:56px;transition:opacity .5s}` });
@@ -34,9 +34,9 @@ function instagram(root) {
       try {
         const r = await fetch('/api/remote/frame');
         if (r.status === 401) lockPhone();
-        else if (!r.ok) throw Error();
+        else if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || 'Server error ' + r.status);
         else { const old = img.src; img.src = URL.createObjectURL(await r.blob()); if (old) URL.revokeObjectURL(old); state.textContent = 'Running on server'; }
-      } catch { state.textContent = 'Server busy, retrying…'; wait = 3000; }
+      } catch (e) { state.textContent = 'Retrying…'; img.alt = e.message; wait = 3000; }
     }
     setTimeout(loop, wait);
   })();

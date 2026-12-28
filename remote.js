@@ -6,7 +6,7 @@ const allowed = u => { try { const x = new URL(u); return x.protocol === 'https:
 let starting, saved, idle;
 
 async function start() {
-  const browser = await chromium.launch({ args: ['--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu', '--js-flags=--max-old-space-size=192'] });
+  const browser = await chromium.launch({ timeout: 120000, args: ['--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu', '--js-flags=--max-old-space-size=192'] });
   const { userAgent } = devices['Pixel 7'];
   const context = await browser.newContext({ userAgent, viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true,
     locale: 'en-IN', timezoneId: 'Asia/Kolkata', storageState: saved, serviceWorkers: 'block' });
@@ -35,10 +35,16 @@ function touch() { clearTimeout(idle); idle = setTimeout(() => stop().catch(() =
 module.exports = function (app, lock, json) {
   const run = fn => async (req, res) => {
     try { touch(); await fn(await get(), req, res); }
-    catch (e) { console.error(e.message); res.status(502).json({ error: 'Server browser is busy or restarting' }); }
+    catch (e) {
+      console.error(e.message);
+      const error = /Executable doesn't exist|missing dependencies/i.test(e.message) ? 'Chromium is not installed. The Render service must use the Docker runtime.'
+        : /closed|crash/i.test(e.message) ? 'Server browser crashed, most likely out of memory. Use a bigger plan.'
+        : e.message.split('\n')[0].slice(0, 200);
+      res.status(502).json({ error });
+    }
   };
   app.get('/api/remote/frame', lock, run(async ({ page }, req, res) => {
-    const img = await page.screenshot({ type: 'jpeg', quality: 55, timeout: 15000 });
+    const img = await page.screenshot({ type: 'jpeg', quality: 55, timeout: 45000 });
     res.set('Cache-Control', 'no-store').type('jpeg').send(img);
   }));
   app.post('/api/remote/act', lock, json, run(async ({ page }, req, res) => {
