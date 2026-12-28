@@ -191,3 +191,29 @@ function tick() {
 tick(); setInterval(tick, 5000);
 setInterval(() => { if ($('#control').classList.contains('open') && !document.hidden) api('/api/status').then(s => $('#health').textContent = `Server memory ${s.rss} of ${s.limit} MB`, () => $('#health').textContent = 'Unlock to see server health'); }, 4000);
 navigator.getBattery?.().then(b => { const f = () => $('#bat').textContent = Math.round(b.level * 100) + '%' + (b.charging ? ' ⚡' : ''); b.onlevelchange = b.onchargingchange = f; f(); });
+
+;(() => {
+  APPS.insta = ['Insta', '📸', 'linear-gradient(45deg,#f9a13a,#d62976,#5b51d8)'];
+  const before = open;
+  open = (id, from, query) => {
+    const isNew = !running.has(id);
+    before(id, from, query);
+    if (!isNew || id !== 'insta') return;
+    const input = el('input', { placeholder: 'Paste a post or reel link' });
+    const frame = el('iframe', { title: 'Instagram post', hidden: true, allow: 'autoplay; encrypted-media' });
+    const form = el('form', { className: 'bar' }, input, el('button', { textContent: 'Show' }));
+    form.onsubmit = e => {
+      e.preventDefault();
+      const m = input.value.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+      if (!m) return toast('That is not a post or reel link');
+      frame.src = `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed/`;
+      frame.hidden = false;
+    };
+    const full = el('a', { textContent: 'Open full Instagram', href: 'https://www.instagram.com', target: '_blank', rel: 'noopener' });
+    full.style.cssText = 'padding:12px;text-align:center;color:inherit';
+    running.get(id).root.replaceChildren(form, full, frame);
+  };
+  pages.push(['insta']);
+  $('#pages').append(el('div', { className: 'page' }, icon('insta')));
+  dots();
+})();
