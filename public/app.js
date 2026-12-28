@@ -136,7 +136,7 @@ function swipe(node, done) {
 }
 swipe($('#gesture'), (up, ms) => up > 40 && ms > 300 ? recents() : home());
 swipe($('#status'), up => up < -20 && $('#control').classList.add('open'));
-swipe($('#lock'), up => up > 60 && tryUnlock());
+swipe($('#lock'), up => (up > 60 || (Math.abs(up) < 8 && $('#pad').hidden)) && tryUnlock());
 $('#status').ondblclick = () => $('#control').classList.toggle('open');
 $('#gesture').onkeydown = e => e.key === 'Enter' && home();
 $('#rec').onclick = recents;
@@ -162,13 +162,13 @@ async function key(k) {
 $('#msg').onclick = tryUnlock; pips();
 document.addEventListener('keydown', e => { if (!$('#lock').classList.contains('gone') && !$('#pad').hidden && /^(\d|Backspace)$/.test(e.key)) key(e.key === 'Backspace' ? '⌫' : e.key); });
 
-const icon = id => { const [name, glyph, bg] = APPS[id]; const b = el('button', { className: 'icon', ariaLabel: name }, el('b', { textContent: glyph }), el('span', { textContent: name })); b.firstChild.style.background = bg; b.onclick = () => REAL[id] && id !== 'youtube' ? window.open(REAL[id], '_blank', 'noopener') : open(id, b); return b; };
+const icon = id => { const [name, glyph, bg] = APPS[id]; const b = el('button', { className: 'icon', ariaLabel: name }, el('b', { textContent: glyph }), el('span', { textContent: name })); b.firstChild.style.background = bg; b.onclick = () => open(id, b); return b; };
 const pages = [['youtube', 'instagram', 'x', 'reddit', 'google'], ['notes', 'settings', 'browser']];
 $('#pages').append(...pages.map(p => el('div', { className: 'page' }, ...p.map(icon))));
 $('#dock').append(...['browser', 'youtube', 'notes', 'settings'].map(icon));
 const dots = () => { const i = Math.round($('#pages').scrollLeft / $('#pages').clientWidth) || 0; $('#dots').textContent = pages.map((p, n) => n === i ? '●' : '○').join(''); };
 $('#pages').onscroll = dots; dots();
-$('#search').onsubmit = e => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value.trim()) window.open('https://www.google.com/search?q=' + encodeURIComponent(i.value), '_blank', 'noopener'); i.value = ''; };
+$('#search').onsubmit = e => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value.trim()) open('browser', null, i.value); i.value = ''; };
 
 function nextWall() { const w = (+$('#screen').dataset.wall + 1) % 4; $('#screen').dataset.wall = w; store.set('wall', w); }
 function theme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; store.set('theme', t); }
@@ -191,29 +191,3 @@ function tick() {
 tick(); setInterval(tick, 5000);
 setInterval(() => { if ($('#control').classList.contains('open') && !document.hidden) api('/api/status').then(s => $('#health').textContent = `Server memory ${s.rss} of ${s.limit} MB`, () => $('#health').textContent = 'Unlock to see server health'); }, 4000);
 navigator.getBattery?.().then(b => { const f = () => $('#bat').textContent = Math.round(b.level * 100) + '%' + (b.charging ? ' ⚡' : ''); b.onlevelchange = b.onchargingchange = f; f(); });
-
-;(() => {
-  APPS.insta = ['Insta', '📸', 'linear-gradient(45deg,#f9a13a,#d62976,#5b51d8)'];
-  const before = open;
-  open = (id, from, query) => {
-    const isNew = !running.has(id);
-    before(id, from, query);
-    if (!isNew || id !== 'insta') return;
-    const input = el('input', { placeholder: 'Paste a post or reel link' });
-    const frame = el('iframe', { title: 'Instagram post', hidden: true, allow: 'autoplay; encrypted-media' });
-    const form = el('form', { className: 'bar' }, input, el('button', { textContent: 'Show' }));
-    form.onsubmit = e => {
-      e.preventDefault();
-      const m = input.value.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
-      if (!m) return toast('That is not a post or reel link');
-      frame.src = `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed/`;
-      frame.hidden = false;
-    };
-    const full = el('a', { textContent: 'Open full Instagram', href: 'https://www.instagram.com', target: '_blank', rel: 'noopener' });
-    full.style.cssText = 'padding:12px;text-align:center;color:inherit';
-    running.get(id).root.replaceChildren(form, full, frame);
-  };
-  pages.push(['insta']);
-  $('#pages').append(el('div', { className: 'page' }, icon('insta')));
-  dots();
-})();

@@ -10,12 +10,16 @@ Run locally: `npm install`, then `ACCESS_PIN=4821 npm start`, and open http://lo
 4. Environment: `ACCESS_PIN` = 4 digits (required), `NODE_VERSION` = `22`.
 5. Health check path `/healthz`. Deploy.
 
+## Instagram on the server (needs Docker)
+Instagram runs in Chromium on the server, so deploy with **Runtime: Docker** (the Dockerfile is included).
+On Render this means creating a new Web Service; set `ACCESS_PIN`. Login is kept in memory only.
+
 ## What works
 - Browser and Reddit (old.reddit) go through the proxy with page scripts turned off. Simple, server-rendered sites work; script-heavy sites do not.
 - YouTube plays pasted video links with the official embedded player.
-- Instagram, X, Google and the YouTube site open in a real browser tab.
+- X, Google and the YouTube site open in a real browser tab.
 
 ## Limits
 - A PIN change and website cookies are lost when the server restarts.
 - Free services sleep when idle, so the first visit is slow.
-- Five wrong PINs block sign-in for 15 minutes.
+- Five wrong PINs block sign-in for 15 minutes, doubling on repeats.

@@ -6,7 +6,7 @@ const { pipeline } = require('stream');
 let PIN = process.env.ACCESS_PIN;
 if (!/^\d{4}$/.test(PIN || '')) { console.error('Set ACCESS_PIN to 4 digits'); process.exit(1); }
 const SECRET = crypto.randomBytes(32);
-let epoch = 0, fails = 0, lockedUntil = 0;
+let epoch = 0, fails = 0, locks = 0, lockedUntil = 0;
 const UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const app = express();
 app.set('trust proxy', 1);
@@ -24,9 +24,9 @@ function setSession(req, res) {
 }
 const lock = (req, res, next) => authed(req) ? next() : res.status(401).send('Phone is locked');
 function checkPin(pin) {
-  if (Date.now() < lockedUntil) return 'Too many tries. Wait 15 minutes.';
-  if (pin === PIN) { fails = 0; return null; }
-  if (++fails >= 5) { fails = 0; lockedUntil = Date.now() + 9e5; }
+  if (Date.now() < lockedUntil) return 'Too many tries. Try later.';
+  if (pin === PIN) { fails = 0; locks = 0; return null; }
+  if (++fails >= 5) { fails = 0; lockedUntil = Date.now() + 9e5 * 2 ** Math.min(locks++, 6); }
   return 'Wrong PIN';
 }
 
@@ -48,7 +48,8 @@ app.post('/api/pin', lock, json, (req, res) => {
 app.get('/api/status', lock, (req, res) => res.json({
   rss: Math.round(process.memoryUsage().rss / 1048576), limit: 512, uptime: Math.round(process.uptime())
 }));
-app.post('/api/clear-cookies', lock, (q, r) => { jar.clear(); r.json({ ok: true }); });
+const clearRemote = require('./remote')(app, lock, json);
+app.post('/api/clear-cookies', lock, async (q, r) => { jar.clear(); await clearRemote(); r.json({ ok: true }); });
 
 // Server-side cookie jar: site cookies never reach your browser. Cleared on restart.
 const jar = new Map();
