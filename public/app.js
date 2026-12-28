@@ -162,13 +162,13 @@ async function key(k) {
 $('#msg').onclick = tryUnlock; pips();
 document.addEventListener('keydown', e => { if (!$('#lock').classList.contains('gone') && !$('#pad').hidden && /^(\d|Backspace)$/.test(e.key)) key(e.key === 'Backspace' ? '⌫' : e.key); });
 
-const icon = id => { const [name, glyph, bg] = APPS[id]; const b = el('button', { className: 'icon', ariaLabel: name }, el('b', { textContent: glyph }), el('span', { textContent: name })); b.firstChild.style.background = bg; b.onclick = () => open(id, b); return b; };
+const icon = id => { const [name, glyph, bg] = APPS[id]; const b = el('button', { className: 'icon', ariaLabel: name }, el('b', { textContent: glyph }), el('span', { textContent: name })); b.firstChild.style.background = bg; b.onclick = () => REAL[id] && id !== 'youtube' ? window.open(REAL[id], '_blank', 'noopener') : open(id, b); return b; };
 const pages = [['youtube', 'instagram', 'x', 'reddit', 'google'], ['notes', 'settings', 'browser']];
 $('#pages').append(...pages.map(p => el('div', { className: 'page' }, ...p.map(icon))));
 $('#dock').append(...['browser', 'youtube', 'notes', 'settings'].map(icon));
 const dots = () => { const i = Math.round($('#pages').scrollLeft / $('#pages').clientWidth) || 0; $('#dots').textContent = pages.map((p, n) => n === i ? '●' : '○').join(''); };
 $('#pages').onscroll = dots; dots();
-$('#search').onsubmit = e => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value.trim()) open('browser', null, i.value); i.value = ''; };
+$('#search').onsubmit = e => { e.preventDefault(); const i = e.target.firstElementChild; if (i.value.trim()) window.open('https://www.google.com/search?q=' + encodeURIComponent(i.value), '_blank', 'noopener'); i.value = ''; };
 
 function nextWall() { const w = (+$('#screen').dataset.wall + 1) % 4; $('#screen').dataset.wall = w; store.set('wall', w); }
 function theme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; store.set('theme', t); }
