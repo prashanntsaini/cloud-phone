@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cloud Phone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="full" class="outside">Full screen</button>
+<div id="phone">
+  <button class="side vol up" aria-label="Volume up"></button>
+  <button class="side vol down" aria-label="Volume down"></button>
+  <button class="side power" aria-label="Power"></button>
+  <div id="screen">
+    <div id="camera"></div>
+    <header id="status"><span class="time"></span><span><span id="net">5G ▂▄▆</span> <span id="bat">100%</span></span></header>
+    <main id="home">
+      <div id="pages"></div>
+      <div id="dots"></div>
+      <form id="search"><input placeholder="Search the web" aria-label="Search the web"></form>
+      <nav id="dock"></nav>
+    </main>
+    <div id="apps"></div>
+    <div id="recents" hidden></div>
+    <footer id="navbar"><button id="back" aria-label="Back">‹</button><div id="gesture" role="button" tabindex="0" aria-label="Home. Hold and swipe up for recent apps"><i></i></div><button id="rec" aria-label="Recent apps">▢</button></footer>
+    <section id="control">
+      <div class="tiles"><button id="theme">Light mode</button><button id="wifi" class="on">Wi-Fi on</button><button id="wall">Next wallpaper</button><button id="closecc">Close panel</button></div>
+      <label>Brightness <input id="bright" type="range" min="30" max="100" value="100"></label>
+      <p id="health">Unlock to see server health</p>
+    </section>
+    <section id="lock">
+      <div class="time big"></div><div id="date"></div>
+      <p id="msg">Swipe up to unlock</p>
+      <div id="pad" hidden><div id="pips"></div><div id="keys"></div></div>
+    </section>
+    <div id="toast"></div>
+    <div id="dim"></div>
+    <div id="off"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

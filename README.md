@@ -1,0 +1,21 @@
+# Cloud Phone
+
+Run locally: `npm install`, then `ACCESS_PIN=4821 npm start`, and open http://localhost:3000
+
+## Deploy on Render
+1. Create an empty GitHub repo, then in this folder:
+   `git init && git add . && git commit -m "Cloud phone" && git branch -M main && git remote add origin <repo-url> && git push -u origin main`
+2. Render: New > Web Service > connect the repo. Runtime Node, instance type Free.
+3. Build command `npm install`. Start command `npm start`.
+4. Environment: `ACCESS_PIN` = 4 digits (required), `NODE_VERSION` = `22`.
+5. Health check path `/healthz`. Deploy.
+
+## What works
+- Browser and Reddit (old.reddit) go through the proxy with page scripts turned off. Simple, server-rendered sites work; script-heavy sites do not.
+- YouTube plays pasted video links with the official embedded player.
+- Instagram, X, Google and the YouTube site open in a real browser tab.
+
+## Limits
+- A PIN change and website cookies are lost when the server restarts.
+- Free services sleep when idle, so the first visit is slow.
+- Five wrong PINs block sign-in for 15 minutes.
