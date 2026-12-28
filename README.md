@@ -22,4 +22,4 @@ On Render this means creating a new Web Service; set `ACCESS_PIN`. Login is kept
 ## Limits
 - A PIN change and website cookies are lost when the server restarts.
 - Free services sleep when idle, so the first visit is slow.
-- Five wrong PINs block sign-in for 15 minutes, doubling on repeats.
+- The third wrong PIN locks for 10 s, then 15 s, 1, 2, 5, 10, 15 and 60 minutes.

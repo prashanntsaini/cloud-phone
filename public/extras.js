@@ -81,27 +81,7 @@ open = (id, from, query) => {
 const page = el('div', { className: 'page' }, ...Object.keys(EXTRA).map(icon));
 pages.push(Object.keys(EXTRA)); $('#pages').append(page); dots();
 
-// Offline unlock: keeps a hash of the last PIN the server accepted.
-const hash = async p => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cp:' + p)))].join('.');
-let tries = 0, wait = 0;
-key = async k => {
-  if (pin.length >= 4 && k !== '⌫') return;
-  pin = k === '⌫' ? pin.slice(0, -1) : pin + k; pips();
-  if (pin.length < 4) return;
-  const entered = pin;
-  try { await api('/api/unlock', { pin: entered }); store.set('pinhash', await hash(entered)); unlock(); }
-  catch (e) {
-    if (!(e instanceof TypeError)) toast(e.message);
-    else if (Date.now() < wait) toast('Wait 30 seconds');
-    else if (await hash(entered) === store.get('pinhash', '')) { tries = 0; unlock(); toast('Offline mode'); }
-    else { if (++tries >= 5) { tries = 0; wait = Date.now() + 30000; } toast('Wrong PIN'); }
-  }
-  pin = ''; pips();
-};
-tryUnlock = async () => {
-  try { if ((await api('/api/session')).ok) return unlock(); } catch {}
-  $('#pad').hidden = false; $('#msg').hidden = true;
-};
-$('#msg').onclick = tryUnlock;
+// Unlock is checked only by the server.
+localStorage.removeItem('pinhash');
 navigator.serviceWorker?.register('/sw.js');
 })();

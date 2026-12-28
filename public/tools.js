@@ -8,7 +8,8 @@ const send = (app, value) => { const root = running.get(app).root, i = root.quer
 function visit(value) {
   const url = toUrl(value);
   let host; try { host = new URL(url).hostname; } catch { return toast('That address is not valid'); }
-  if (/(^|\.)instagram\.com$/.test(host)) { add('history', url); return open('instagram', null, url.replace(/^http:/, 'https:')); }
+  const app = /(^|\.)(instagram|youtube|google|github)\.com$/.exec(host)?.[2];
+  if (app) { add('history', url); return open(app, null, url.replace(/^http:/, 'https:')); }
   if (HEAVY.test(host)) { add('history', url); return newTab(url); }
   open('browser'); send('browser', url);
 }

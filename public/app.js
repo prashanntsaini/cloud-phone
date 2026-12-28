@@ -144,6 +144,14 @@ $('#back').onclick = () => { if (!$('#recents').hidden) return home(); if (!runn
 
 let pin = '';
 const pips = () => $('#pips').textContent = '●'.repeat(pin.length) + '○'.repeat(4 - pin.length);
+let waiting;
+function countdown(message) {
+  let left = Number(/Wait (\d+) s/.exec(message)?.[1]);
+  if (!left) return;
+  clearInterval(waiting);
+  const tick = () => { const on = left > 0; $('#keys').style.visibility = on ? 'hidden' : ''; $('#msg').hidden = !on; $('#msg').textContent = on ? `Try again in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Swipe up to unlock'; if (!on) clearInterval(waiting); left--; };
+  waiting = setInterval(tick, 1000); tick();
+}
 function lockPhone() { home(); pin = ''; pips(); $('#lock').classList.remove('gone'); $('#pad').hidden = true; $('#msg').hidden = false; }
 const unlock = () => $('#lock').classList.add('gone');
 async function tryUnlock() {
@@ -154,7 +162,7 @@ async function key(k) {
   if (pin.length >= 4 && k !== '⌫') return;
   pin = k === '⌫' ? pin.slice(0, -1) : pin + k; pips();
   if (pin.length === 4) {
-    try { await api('/api/unlock', { pin }); unlock(); } catch (e) { toast(e.message); }
+    try { await api('/api/unlock', { pin }); unlock(); } catch (e) { toast(e.message); countdown(e.message); }
     pin = ''; pips();
   }
 }

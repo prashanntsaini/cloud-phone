@@ -1,7 +1,8 @@
 // Instagram runs in a Chromium on THIS server. The phone only gets pictures and sends taps.
 const { chromium, devices } = require('playwright-core');
-const ALLOWED = /(^|\.)(instagram\.com|facebook\.com)$/;
-const HOME = 'https://www.instagram.com/';
+const ALLOWED = /(^|\.)(instagram\.com|facebook\.com|youtube\.com|youtu\.be|google\.com|google\.co\.in|github\.com)$/;
+const HOMES = { instagram: 'https://www.instagram.com/', youtube: 'https://m.youtube.com/', google: 'https://www.google.com/', github: 'https://github.com/' };
+let site = 'instagram';
 const allowed = u => { try { const x = new URL(u); return x.protocol === 'https:' && ALLOWED.test(x.hostname); } catch { return false; } };
 let starting, saved, idle;
 
@@ -19,7 +20,7 @@ async function start() {
   context.on('page', async p => { if (p === page) return; await p.waitForLoadState().catch(() => {}); const u = p.url(); await p.close(); if (allowed(u)) page.goto(u).catch(() => {}); });
   browser.on('disconnected', () => starting = null);
   page.on('crash', () => browser.close());
-  page.goto(HOME).catch(() => {});
+  page.goto(HOMES[site]).catch(() => {});
   return { browser, context, page };
 }
 const get = () => starting ||= start().catch(e => { starting = null; throw e; });
@@ -44,8 +45,10 @@ module.exports = function (app, lock, json) {
     }
   };
   app.get('/api/remote/frame', lock, run(async ({ page }, req, res) => {
+    const want = req.url.split('site=')[1];
+    if (HOMES[want] && want !== site) { site = want; page.goto(HOMES[site]).catch(() => {}); }
     const img = await page.screenshot({ type: 'jpeg', quality: 55, timeout: 45000 });
-    res.set('Cache-Control', 'no-store').type('jpeg').send(img);
+    res.set('X-Url', encodeURI(page.url()).slice(0, 500)).set('Cache-Control', 'no-store').type('jpeg').send(img);
   }));
   app.post('/api/remote/act', lock, json, run(async ({ page }, req, res) => {
     const { type, x, y, dy, text, key, url } = req.body || {};
@@ -56,7 +59,7 @@ module.exports = function (app, lock, json) {
     else if (type === 'key' && ['Enter', 'Backspace', 'Tab'].includes(key)) await page.keyboard.press(key);
     else if (type === 'back') await page.goBack({ timeout: 10000 }).catch(() => {});
     else if (type === 'reload') page.reload().catch(() => {});
-    else if (type === 'home') page.goto(HOME).catch(() => {});
+    else if (type === 'home') page.goto(HOMES[site]).catch(() => {});
     else if (type === 'go' && allowed(url)) page.goto(url).catch(() => {});
     res.json({ ok: true });
   }));

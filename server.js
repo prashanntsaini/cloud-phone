@@ -6,7 +6,8 @@ const { pipeline } = require('stream');
 let PIN = process.env.ACCESS_PIN;
 if (!/^\d{4}$/.test(PIN || '')) { console.error('Set ACCESS_PIN to 4 digits'); process.exit(1); }
 const SECRET = crypto.randomBytes(32);
-let epoch = 0, fails = 0, locks = 0, lockedUntil = 0;
+let epoch = 0, fails = 0, lockedUntil = 0;
+const WAITS = [10, 15, 60, 120, 300, 600, 900, 3600];
 const UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const app = express();
 app.set('trust proxy', 1);
@@ -24,10 +25,13 @@ function setSession(req, res) {
 }
 const lock = (req, res, next) => authed(req) ? next() : res.status(401).send('Phone is locked');
 function checkPin(pin) {
-  if (Date.now() < lockedUntil) return 'Too many tries. Try later.';
-  if (pin === PIN) { fails = 0; locks = 0; return null; }
-  if (++fails >= 5) { fails = 0; lockedUntil = Date.now() + 9e5 * 2 ** Math.min(locks++, 6); }
-  return 'Wrong PIN';
+  const left = Math.ceil((lockedUntil - Date.now()) / 1000);
+  if (left > 0) return `Wait ${left} s`;
+  if (pin === PIN) { fails = 0; return null; }
+  if (++fails < 3) return 'Wrong PIN';
+  const wait = WAITS[Math.min(fails - 3, WAITS.length - 1)];
+  lockedUntil = Date.now() + wait * 1000;
+  return `Wrong PIN. Wait ${wait} s`;
 }
 
 app.get('/healthz', (q, r) => r.send('ok'));
