@@ -7,7 +7,7 @@ const style = el('style', { textContent: `
 document.head.append(style);
 
 Object.assign(APPS, { github: ['GitHub', '🐙', '#24292f'] });
-const SERVER = ['instagram', 'youtube', 'google', 'github'];
+const SERVER = ['instagram', 'youtube', 'google', 'github', 'x', 'reddit', 'wikipedia', 'amazon', 'flipkart', 'chatgpt'];
 function remote(root, id) {
   const img = el('img', { className: 'remote', alt: 'Starting on server', draggable: false });
   const state = el('small', { textContent: 'Starting server browser…' });
@@ -22,10 +22,17 @@ function remote(root, id) {
   const play = btn('▶ Sound', () => { const show = player.hidden; player.src = show ? 'https://www.youtube-nocookie.com/embed/' + video + '?playsinline=1&autoplay=1' : 'about:blank'; player.hidden = !show; img.hidden = show; play.textContent = show ? '✕ Close' : '▶ Sound'; });
   play.hidden = true;
   img.onpointerdown = e => { start = { x: e.clientX, y: e.clientY }; img.setPointerCapture(e.pointerId); };
+  img.onpointermove = e => {
+    if (!start || !img.naturalWidth || Date.now() - (start.sent || 0) < 90) return;
+    const dy = start.y - e.clientY, r = img.getBoundingClientRect();
+    if (Math.abs(dy) < 24) return;
+    act({ type: 'scroll', dy: dy / Math.min(r.width / 360, r.height / 640) });
+    start = { x: start.x, y: e.clientY, sent: Date.now(), moved: true };
+  };
   img.onpointerup = e => {
     if (!start || !img.naturalWidth) return;
     const r = img.getBoundingClientRect(), k = Math.min(r.width / 360, r.height / 640);
-    const dy = start.y - e.clientY, small = Math.abs(dy) < 12 && Math.abs(start.x - e.clientX) < 12;
+    const dy = start.y - e.clientY, small = !start.moved && Math.abs(dy) < 12 && Math.abs(start.x - e.clientX) < 12;
     start = null;
     if (!small) return act({ type: 'scroll', dy: dy / k });
     const x = (e.clientX - r.left - (r.width - 360 * k) / 2) / (360 * k), y = (e.clientY - r.top - (r.height - 640 * k) / 2) / (640 * k);
@@ -34,16 +41,17 @@ function remote(root, id) {
   root.replaceChildren(el('div', { className: 'nav' }, btn('‹', () => act({ type: 'back' })), btn('⌂', () => act({ type: 'home' })), btn('⟳', () => act({ type: 'reload' })), play, state), img, player, form);
   (async function loop() {
     if (!root.isConnected) return;
-    let wait = 600;
+    let wait = 30;
     if (!root.classList.contains('closed') && !document.hidden && online) {
       try {
-        const r = await fetch('/api/remote/frame?site=' + id);
+        const r = await fetch('/api/remote/frame?site=' + id, { headers: { 'x-last': img.dataset.tag || '' } });
         if (r.status === 401) lockPhone();
+        else if (r.status === 204) wait = 100;
         else if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || 'Server error ' + r.status);
         else {
           video = /[?&]v=([\w-]{11})|shorts\/([\w-]{11})/.exec(r.headers.get('X-Url'))?.slice(1).find(Boolean) || (player.hidden ? null : video);
           play.hidden = !video;
-          const old = img.src; img.src = URL.createObjectURL(await r.blob()); if (old) URL.revokeObjectURL(old); state.textContent = 'Running on server'; }
+          img.dataset.tag = r.headers.get('X-Frame'); const old = img.src; img.src = URL.createObjectURL(await r.blob()); if (old) URL.revokeObjectURL(old); state.textContent = 'Running on server'; }
       } catch (e) { state.textContent = 'Retrying…'; img.alt = e.message; wait = 3000; }
     }
     setTimeout(loop, wait);

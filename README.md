@@ -23,3 +23,8 @@ On Render this means creating a new Web Service; set `ACCESS_PIN`. Login is kept
 - A PIN change and website cookies are lost when the server restarts.
 - Free services sleep when idle, so the first visit is slow.
 - The third wrong PIN locks for 10 s, then 15 s, 1, 2, 5, 10, 15 and 60 minutes.
+
+## Render environment
+- `TERMINAL_PASSWORD`: 12+ characters. Without it the terminal stays off. Anyone who has it controls the server and can read its keys.
+- Tigris (keeps files and logins): `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3=https://t3.storage.dev`
+- Terminal files over 50 MB are not backed up. `apt-get` installs disappear on restart.

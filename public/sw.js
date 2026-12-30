@@ -1,4 +1,4 @@
-const FILES = ['/', '/style.css', '/app.js', '/extras.js', '/more.js', '/ios.js', '/tools.js', '/remote.js', '/igpost.js', '/ios.css', '/manifest.json', '/icon.svg'];
+const FILES = ['/', '/style.css', '/app.js', '/extras.js', '/more.js', '/ios.js', '/tools.js', '/remote.js', '/igpost.js', '/os.js', '/os.css', '/ios.css', '/manifest.json', '/icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open('phone-v1').then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

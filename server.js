@@ -49,10 +49,17 @@ app.post('/api/pin', lock, json, (req, res) => {
   if (!/^\d{4}$/.test(req.body.next)) return res.status(400).json({ error: 'New PIN must be 4 digits' });
   PIN = req.body.next; epoch++; setSession(req, res); res.json({ ok: true });
 });
+// Whole container (Node + Chromium), not only Node.
+function used() {
+  try { return Math.round(require('fs').readFileSync('/sys/fs/cgroup/memory.current', 'utf8') / 1048576); }
+  catch { return Math.round(process.memoryUsage().rss / 1048576); }
+}
+process.once('SIGTERM', () => require('./disk').save().finally(() => process.exit(0)));
 app.get('/api/status', lock, (req, res) => res.json({
-  rss: Math.round(process.memoryUsage().rss / 1048576), limit: 512, uptime: Math.round(process.uptime())
+  rss: used(), limit: 512, uptime: Math.round(process.uptime())
 }));
 const clearRemote = require('./remote')(app, lock, json);
+require('./term')(app, lock, express.json({ limit: '8kb' }));
 require('./igpost')(app, lock, express.json({ limit: '16kb' }));
 app.post('/api/clear-cookies', lock, async (q, r) => { jar.clear(); await clearRemote(); r.json({ ok: true }); });
 
