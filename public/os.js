@@ -12,7 +12,8 @@ const ICONS = {
   gallery: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1"/>', 'linear-gradient(#a57bf0,#6236c4)'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '#111'),
   history: svg('<path d="M4 12a8 8 0 1 0 3-6L4 8M4 4v4h4M12 8v4l3 2"/>', '#3b6ea8'),
-  saved: svg('<path d="M6 4h12v16l-6-4-6 4z"/>', '#b7791f')
+  saved: svg('<path d="M6 4h12v16l-6-4-6 4z"/>', '#b7791f'),
+  igpost: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>', 'linear-gradient(45deg,#f9a13a,#d62976,#5b51d8)')
 };
 for (const [id, name] of [['wikipedia', 'Wikipedia'], ['amazon', 'Amazon'], ['flipkart', 'Flipkart'], ['chatgpt', 'ChatGPT']]) APPS[id] = [name, name[0], '#fff'];
 const make = (id, label = true) => {

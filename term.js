@@ -8,7 +8,9 @@ module.exports = (app, lock, json) => app.post('/api/term', lock, json, async (r
   const say = out => res.json({ out, cwd });
   if (pass.length < 12) return say('Terminal is off. Set TERMINAL_PASSWORD (12+ characters) in Render.');
   if (Date.now() < until) return say('Too many wrong passwords. Wait 15 minutes.');
-  if (!crypto.timingSafeEqual(hash(decodeURIComponent(req.get('x-term') || '')), hash(pass))) {
+  let termPass = '';
+  try { termPass = decodeURIComponent(req.get('x-term') || ''); } catch { termPass = ''; }
+  if (!crypto.timingSafeEqual(hash(termPass), hash(pass))) {
     if (++fails >= 5) { until = Date.now() + 9e5; fails = 0; }
     return res.status(403).json({ error: 'Wrong terminal password' });
   }

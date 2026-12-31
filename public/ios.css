@@ -13,3 +13,102 @@
 .body>textarea{flex:1}
 .widget{grid-column:1/-1;border-radius:26px;padding:16px 20px;font-size:14px}
 .widget strong{display:block;font-size:34px;font-weight:600}
+
+/* iPhone-like type and secret */
+#screen{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.icon span{font-weight:500;letter-spacing:-.01em}
+.widget strong{letter-spacing:-.03em}
+.body p{font-size:15px;opacity:.92;padding:2px 6px}
+@keyframes ios-ripple{
+  0%{box-shadow:0 0 0 0 #fff6;transform:scale(1)}
+  40%{box-shadow:0 0 0 28px #fff0;transform:scale(1.015)}
+  100%{box-shadow:0 0 0 0 #fff0;transform:scale(1)}
+}
+@keyframes ios-glow{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.18) saturate(1.15)}
+}
+body.ios-secret #phone{
+  animation:ios-ripple .9s cubic-bezier(.2,.8,.2,1) 2, ios-glow 1.8s ease 1;
+}
+body.ios-secret #screen::after{
+  background:radial-gradient(circle at 50% 40%,#ffffff28,transparent 55%);
+  animation:ios-glow 1.6s ease;
+}
+
+/* Extra safe iOS-style motion (CSS only, no extra RAM) */
+.icon{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.icon:active{transform:scale(.84)}
+.icon b{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,filter .2s}
+.icon:active b{transform:scale(.92);filter:brightness(1.08)}
+
+.app{transition:transform .52s cubic-bezier(.22,1.25,.36,1),opacity .3s ease,border-radius .42s cubic-bezier(.22,1.1,.36,1)}
+.app.closed{transform:scale(.06) translateY(8%);opacity:0;border-radius:52px}
+
+#lock{transition:transform .55s cubic-bezier(.22,1.2,.36,1),opacity .4s}
+#lock.gone{transform:translateY(-103%) scale(.98);opacity:0}
+
+#control{transition:transform .42s cubic-bezier(.22,1.15,.36,1)}
+.tiles button{transition:transform .18s cubic-bezier(.34,1.4,.64,1),background .2s,filter .2s}
+.tiles button:active{transform:scale(.94);filter:brightness(1.1)}
+
+#keys button{transition:transform .16s cubic-bezier(.34,1.5,.64,1),background .15s,filter .15s}
+#keys button:active{transform:scale(.88);filter:brightness(1.25)}
+
+.card{transition:transform .28s cubic-bezier(.22,1.2,.36,1),opacity .25s}
+.card:active{transform:scale(.97)}
+
+#toast{transition:opacity .3s cubic-bezier(.2,.8,.2,1),translate .32s cubic-bezier(.22,1.2,.36,1)}
+
+#gesture i{transition:transform .22s cubic-bezier(.34,1.4,.64,1),opacity .2s,width .22s,background .2s}
+#gesture:active i{background:#fff;opacity:1}
+
+.body button,.body label{transition:transform .16s cubic-bezier(.34,1.4,.64,1),background .2s,filter .15s}
+.body button:active,.body label:active{transform:scale(.97);filter:brightness(1.06)}
+
+.calc button{transition:transform .14s cubic-bezier(.34,1.5,.64,1),filter .12s,background .15s}
+.calc button:active{transform:scale(.9);filter:brightness(1.35)}
+
+#camera{transition:width .35s cubic-bezier(.22,1.1,.36,1),margin-left .35s cubic-bezier(.22,1.1,.36,1),border-radius .35s}
+
+/* Soft home-screen breathe (very subtle, only when idle) */
+@keyframes ios-breathe{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.012)}
+}
+#home:not(:has(.app:not(.closed))) .icon b{
+  animation:ios-breathe 4.8s ease-in-out infinite;
+  animation-delay:calc(var(--i,0)*.12s);
+}
+#home .icon:nth-child(1) b{--i:0}#home .icon:nth-child(2) b{--i:1}
+#home .icon:nth-child(3) b{--i:2}#home .icon:nth-child(4) b{--i:3}
+#home .icon:nth-child(5) b{--i:4}#home .icon:nth-child(6) b{--i:5}
+#home .icon:nth-child(7) b{--i:6}#home .icon:nth-child(8) b{--i:7}
+#home .icon:nth-child(9) b{--i:8}#home .icon:nth-child(10) b{--i:9}
+#home .icon:nth-child(11) b{--i:10}#home .icon:nth-child(12) b{--i:11}
+#home .icon:nth-child(13) b{--i:12}#home .icon:nth-child(14) b{--i:13}
+#home .icon:nth-child(15) b{--i:14}#home .icon:nth-child(16) b{--i:15}
+
+/* Secret animation stronger but still light */
+@keyframes ios-ripple{
+  0%{box-shadow:0 0 0 0 #ffffff55;transform:scale(1)}
+  35%{box-shadow:0 0 0 36px #ffffff00;transform:scale(1.02)}
+  100%{box-shadow:0 0 0 0 #ffffff00;transform:scale(1)}
+}
+@keyframes ios-glow{
+  0%,100%{filter:brightness(1) saturate(1)}
+  40%{filter:brightness(1.22) saturate(1.2)}
+  100%{filter:brightness(1) saturate(1)}
+}
+body.ios-secret #phone{
+  animation:ios-ripple .85s cubic-bezier(.22,1.2,.36,1) 2, ios-glow 2s ease 1;
+}
+body.ios-secret #screen::after{
+  background:radial-gradient(circle at 50% 38%,#ffffff33,transparent 58%);
+  animation:ios-glow 1.8s ease;
+}
+
+@media(prefers-reduced-motion:reduce){
+  #home .icon b{animation:none!important}
+  body.ios-secret #phone,body.ios-secret #screen::after{animation:none!important}
+}

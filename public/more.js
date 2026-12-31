@@ -1,6 +1,6 @@
 (() => {
 const read = () => { try { return JSON.parse(store.get('prefs', '{}')); } catch { return {}; } };
-const P = Object.assign({ custom: false, level: 76, charging: false, size: 100, name: 'My Phone', bright: 100 }, read());
+const P = Object.assign({ custom: false, level: 76, charging: false, size: 100, name: 'iPhone 20', bright: 100 }, read());
 const save = () => store.set('prefs', JSON.stringify(P));
 const real = $('#bat'), shown = el('span');
 real.after(shown);
@@ -44,7 +44,27 @@ function build(body) {
     title('Network'),
     button('Wi-Fi on or off', () => $('#wifi').click()),
     title('About phone'), name,
-    el('p', { textContent: `Screen ${screen.width} × ${screen.height}. Web app version 1.2.` }),
+    el('p', { textContent: 'Model  iPhone 20' }),
+    el('p', { textContent: 'Model Name  iPhone 20' }),
+    el('p', { textContent: 'iOS Version  26.1' }),
+    (() => {
+      let taps = 0, timer;
+      const ver = el('p', { textContent: 'Build  26A331', style: 'cursor:pointer;user-select:none' });
+      ver.onclick = () => {
+        clearTimeout(timer);
+        taps++;
+        if (taps >= 7) {
+          taps = 0;
+          document.body.classList.add('ios-secret');
+          setTimeout(() => document.body.classList.remove('ios-secret'), 4200);
+          toast('iPhone 20');
+        } else {
+          timer = setTimeout(() => { taps = 0; }, 1400);
+        }
+      };
+      return ver;
+    })(),
+    el('p', { textContent: `Screen  ${screen.width} × ${screen.height}` }),
     title('Security, wallpaper and server'), ...old);
   body.querySelectorAll(':scope > *').forEach(n => n.style.flexShrink = 0);
 }

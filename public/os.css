@@ -1,7 +1,7 @@
 .page{overflow-y:auto;gap:18px 4px;padding-top:18px}
-.icon b{width:58px;height:58px;border-radius:16px;overflow:hidden;box-shadow:0 5px 12px #0005}
-.icon svg{width:34px;height:34px}
-.icon img{width:38px;height:38px}
+.icon b{width:60px;height:60px;border-radius:14px;overflow:hidden;box-shadow:0 5px 12px #0005}
+.icon svg{width:32px;height:32px}
+.icon img{width:36px;height:36px}
 .calc{flex:1;min-height:0;display:flex;flex-direction:column;background:#000;color:#fff;padding:12px}
 .calc .screen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:8px;overflow:hidden}
 .calc small{font-size:20px;color:#8e8e93}

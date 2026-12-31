@@ -3,7 +3,7 @@ const style = el('style', { textContent: `
 .remote{color:#fff;flex:1;min-height:0;width:100%;object-fit:contain;background:#000;touch-action:none;cursor:pointer}
 .keys{display:flex;gap:4px;padding:6px 8px}.keys input{flex:1;min-width:0}.keys button,.nav button{padding:8px 11px;border-radius:12px;background:var(--card)}
 .nav{display:flex;gap:6px;padding:4px 8px;align-items:center}.nav small{flex:1;text-align:right;opacity:.7}
-#boot{position:absolute;inset:0;z-index:66;background:#000;display:grid;place-content:center;font-size:56px;transition:opacity .5s}` });
+#boot{position:absolute;inset:0;z-index:66;background:#000;display:grid;place-content:center;font-size:64px;color:#fff;transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1);transform:scale(1)}` });
 document.head.append(style);
 
 Object.assign(APPS, { github: ['GitHub', '🐙', '#24292f'] });
@@ -79,6 +79,6 @@ new MutationObserver(lockState).observe($('#lock'), { attributeFilter: ['class']
 // Realism: boot screen and a light vibration on touch.
 const boot = el('div', { id: 'boot', textContent: '◉' });
 $('#screen').append(boot);
-setTimeout(() => boot.style.opacity = 0, 900); setTimeout(() => boot.remove(), 1500);
+setTimeout(() => { boot.style.opacity = 0; boot.style.transform = 'scale(.92)'; }, 850); setTimeout(() => boot.remove(), 1600);
 $('#phone').addEventListener('pointerdown', e => { if (e.target.closest('button')) navigator.vibrate?.(8); });
 })();
